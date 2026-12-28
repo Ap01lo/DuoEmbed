@@ -56,7 +56,7 @@ Weights are distributed separately via [XulongZhao/DuoEmbed](https://huggingface
 ```bash
 python -m pip install -e '.[hub]'
 python tools/hub.py download --root weights --stage 2
-python -m duoembed infer weights/stage2/model.safetensors input.wav result.npz
+python -m duoembed infer weights/duoembed-stage2-alimeeting.safetensors input.wav result.npz
 ```
 
 The downloader checks the exact published bytes against [SHA256SUMS](hub/SHA256SUMS). The model loader is PyTorch, not Transformers. The weights are inference-only.
@@ -90,7 +90,7 @@ Treat voice recordings, embeddings and per-speaker labels as sensitive. Use auth
 
 ## Rebuild the offline replay
 
-Run `python tools/make_trace.py weights/stage2/model.safetensors new-trace.js` with FFmpeg built with `flite` support and the `slt` and `rms` voices. Review the output before replacing `docs/trace.js`. Different voice and resampling versions can change scores. The five-second mixture uses two synthetic English phrases. Reference centroids use separate phrases and the peak-activity rule, with a 0.5 s reference hop. The trace stores only 50 ms energy summaries, slot probabilities and cosine similarities, in thousandths. All 17 windows are shown in their original slot order. It is not a benchmark. No source recordings, raw voice vectors, or model weights are hosted on Pages.
+Run `python tools/make_trace.py weights/duoembed-stage2-alimeeting.safetensors new-trace.js` with FFmpeg built with `flite` support and the `slt` and `rms` voices. Review the output before replacing `docs/trace.js`. Different voice and resampling versions can change scores. The five-second mixture uses two synthetic English phrases. Reference centroids use separate phrases and the peak-activity rule, with a 0.5 s reference hop. The trace stores only 50 ms energy summaries, slot probabilities and cosine similarities, in thousandths. All 17 windows are shown in their original slot order. It is not a benchmark. No source recordings, raw voice vectors, or model weights are hosted on Pages.
 
 ## Project site
 

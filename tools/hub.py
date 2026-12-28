@@ -26,7 +26,7 @@ def main():
     parser.add_argument('--stage', choices=['1', '2'], default='2', help='For download only')
     parser.add_argument('--confirm-upload', action='store_true')
     args = parser.parse_args()
-    names = [f'stage{i}/model.safetensors' for i in (1, 2)]
+    names = ['duoembed-stage1-3dspeaker.safetensors', 'duoembed-stage2-alimeeting.safetensors']
     sums = {name: digest for digest, name in (line.split() for line in (META / 'SHA256SUMS').read_text().splitlines())}
     if args.action == 'download':
         from huggingface_hub import hf_hub_download

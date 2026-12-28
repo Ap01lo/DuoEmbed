@@ -15,15 +15,15 @@ One second of mono 16 kHz speech → two 192-D unit embeddings and two sets of f
 
 | File | Training | Intended use |
 | --- | --- | --- |
-| `stage1/model.safetensors` | Synthetic mixtures from 3D-Speaker | Base verification model |
-| `stage2/model.safetensors` | Stage 1 + AliMeeting adaptation with synthetic replay | Meeting embeddings |
+| `duoembed-stage1-3dspeaker.safetensors` | Synthetic mixtures from 3D-Speaker | Base verification model |
+| `duoembed-stage2-alimeeting.safetensors` | Stage 1 + AliMeeting adaptation with synthetic replay | Meeting embeddings |
 
 These are inference-only exports, not resume checkpoints or Transformers models. Install from the GitHub repository, then run:
 
 ```bash
 python -m pip install -e '.[hub]'
 python tools/hub.py download --stage 2 --root weights
-python -m duoembed infer weights/stage2/model.safetensors sample.wav out.npz
+python -m duoembed infer weights/duoembed-stage2-alimeeting.safetensors sample.wav out.npz
 ```
 
 Use mono PCM16 WAV, 16 kHz, at least one second. Outputs are collected every 250 ms. Continuous-overlap closed-set pair accuracy before/after adaptation: AliMeeting Near 68.42/72.49%, AISHELL-4 59.70/59.41%. Counts are given and same-meeting references may come from later speech. These are not online diarization results. Domains, short speech and interference can affect reliability. Only process authorized voices. Do not use these embeddings for consequential identity decisions. No datasets, labels or optimizer states are included.
