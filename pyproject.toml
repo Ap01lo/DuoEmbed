@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "duoembed"
+version = "0.1.0"
+license = {file = "LICENSE"}
+description = "Dual-slot speaker embeddings for one-second speech windows"
+requires-python = ">=3.10"
+dependencies = ["torch>=2.6", "numpy>=1.24", "safetensors>=0.5"]
+
+[project.optional-dependencies]
+hub = ["huggingface_hub>=0.28"]
+
+[project.scripts]
+duoembed = "duoembed.__main__:main"
+
+[tool.setuptools]
+packages = ["duoembed"]

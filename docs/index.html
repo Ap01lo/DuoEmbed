@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>
+      DuoEmbed — Speaker embeddings from short and overlapping speech
+    </title>
+    <meta
+      name="description"
+      content="Explore a one-second dual-slot speaker embedding extractor: interactive explanation, model architecture, verification and real meeting results."
+    />
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="links.js"></script>
+    <script defer src="demo.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav class="wrap">
+        <a class="brand" href="#top"
+          ><img
+            src="assets/mark.svg"
+            width="32"
+            height="32"
+            alt=""
+          />DuoEmbed</a
+        >
+        <div>
+          <a href="#measured">Demo</a><a href="#method">Method</a
+          ><a href="#results">Results</a
+          ><a
+            class="repo"
+            href="https://github.com/Ap01lo/DuoEmbed"
+            target="_blank"
+            rel="noopener noreferrer"
+            >GitHub ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <main id="top" class="wrap">
+      <section class="hero">
+        <div>
+          <small><i></i> Speech representation learning</small>
+          <h1>DuoEmbed</h1>
+          <h2>
+            Unified speaker embedding extraction from short-duration
+            single-speaker and overlapping speech
+          </h2>
+          <div class="buttons">
+            <a href="#measured" class="solid">▶ &nbsp; Model replay</a
+            ><span data-resource="arxiv">arXiv · pending</span
+            ><span data-resource="hf">Hugging Face</span
+            ><a
+              class="repo"
+              href="https://github.com/Ap01lo/DuoEmbed"
+              target="_blank"
+              rel="noopener noreferrer"
+              >GitHub ↗</a
+            >
+          </div>
+        </div>
+        <svg id="art" viewBox="0 0 510 348" aria-hidden="true"></svg>
+      </section>
+      <section id="measured">
+        <small>Stage 2 · Offline inference / Synthetic speech</small>
+        <h2>Follow two voices through a five-second mix</h2>
+        <div class="real-grid">
+          <div>
+            <svg
+              id="observed"
+              viewBox="0 0 650 180"
+              role="img"
+              aria-label="RMS energy every 50 ms for the two synthetic sources and their mixture"
+            ></svg>
+            <div class="transport">
+              <button id="replay">▶ Replay</button
+              ><input
+                id="position"
+                type="range"
+                min="0"
+                max="16"
+                step="1"
+                value="6"
+                aria-label="Recorded inference window"
+              /><output id="observed-time"></output>
+            </div>
+          </div>
+          <div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Output</th>
+                  <th>cos A</th>
+                  <th>cos B</th>
+                  <th>Activity (%)</th>
+                </tr>
+              </thead>
+              <tbody id="measures"></tbody>
+            </table>
+            <p>
+              Cosines compare each slot with separate reference phrases. The
+              five cells show the final 250 ms in 50 ms steps, highlighted in
+              gold.
+            </p>
+          </div>
+        </div>
+        <p>
+          Actual outputs of the trained Stage 2 model on two Flite voices. The
+          model receives only the mix, not the source tracks. No slot
+          reordering: step from 1.50 to 1.75 s to see the closer reference
+          switch. A slot can still produce an embedding when inactive. This is
+          an illustration of one input, not a benchmark.
+        </p>
+        <a href="#demo">Explore four schematic scenarios ↓</a>
+      </section>
+      <script defer src="trace.js"></script>
+      <script defer src="replay.js"></script>
+      <section id="demo" aria-label="Illustrative animation of DuoEmbed">
+        <div class="panel">
+          <div class="topline">
+            <b
+              ><img src="assets/mark.svg" width="30" height="30" alt="" />
+              DuoEmbed <span>/</span> Signal explorer</b
+            ><small>Illustration · not inference</small>
+          </div>
+          <div class="scenarios" role="group" aria-label="Conversation pattern">
+            <button aria-pressed="true">Overlap</button
+            ><button aria-pressed="false">Brief reply</button
+            ><button aria-pressed="false">Rapid turns</button
+            ><button aria-pressed="false">Solo</button>
+          </div>
+          <div class="graph">
+            <div class="tracks">
+              <div class="trackhead">
+                <span>Source activity</span><span>1 s causal window</span>
+              </div>
+              <svg
+                viewBox="0 0 650 205"
+                id="wave"
+                role="img"
+                aria-label="Speaker A and B activity and the single-channel mixture over four seconds"
+              ></svg>
+            </div>
+            <div class="slots">
+              <div class="trackhead">
+                <span>Candidate outputs</span><span>192-D each</span>
+              </div>
+              <div class="slot mint">
+                <div>Slot 1 <strong></strong></div>
+                <canvas
+                  width="768"
+                  height="86"
+                  aria-label="Illustrative embedding, slot 1"
+                ></canvas>
+              </div>
+              <div class="slot violet">
+                <div>Slot 2 <strong></strong></div>
+                <canvas
+                  width="768"
+                  height="86"
+                  aria-label="Illustrative embedding, slot 2"
+                ></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="transport">
+            <button id="play" aria-label="Play animation">▶</button
+            ><button id="reset" aria-label="Restart animation">↺</button
+            ><output id="time">2.00 s</output
+            ><input
+              type="range"
+              min="1"
+              max="4"
+              value="2"
+              step="0.01"
+              aria-label="Window end time in seconds"
+            /><button id="speed" aria-label="Playback speed">0.5×</button>
+          </div>
+          <p id="explain"></p>
+        </div>
+        <div class="note">
+          <span
+            >Only the mixture enters the model. The source tracks and
+            illustrated vectors explain the mechanism; they are not measured
+            outputs. Slot order can change across windows.</span
+          ><a href="assets/demo.mp4" download>Download MP4 ↓</a>
+        </div>
+        <details id="local">
+          <summary>Inspect your own model outputs · local only</summary>
+          <p>
+            This viewer reads an inference export, not audio. Convert your CLI
+            results with
+            <code>python tools/viewer_input.py result.npz local.json</code>.
+            Open the JSON here. Speaker embeddings are sensitive: use consented
+            data and keep the file private. Nothing is uploaded.
+          </p>
+          <input
+            type="file"
+            id="file"
+            aria-label="Choose local viewer JSON"
+            accept=".json"
+          />
+          <p id="status" role="status"></p>
+          <div id="viewer" hidden>
+            <output id="stamp"></output
+            ><input
+              type="range"
+              id="frame"
+              aria-label="Select window"
+              min="0"
+              max="0"
+              value="0"
+              step="1"
+            />
+            <p>
+              Bars: 192 signed embedding components, scaled to each slot’s peak.
+              Numbers: activity probabilities for the last five 50 ms frames.
+              Slots are local to this window.
+            </p>
+            <b>Slot 1</b
+            ><canvas
+              width="768"
+              height="100"
+              aria-label="First embedding"
+            ></canvas
+            ><output id="prob0"></output> <b>Slot 2</b
+            ><canvas
+              width="768"
+              height="100"
+              aria-label="Second embedding"
+            ></canvas
+            ><output id="prob1"></output
+            ><button id="clear">Clear local data</button>
+          </div>
+        </details>
+        <script defer src="viewer.js"></script>
+        <noscript
+          >Enable JavaScript for the interactive demo or download the silent
+          MP4.</noscript
+        >
+      </section>
+      <section id="method" class="section">
+        <small>01 &nbsp; / &nbsp; Method</small>
+        <h2>One second in. Two candidate embeddings out.</h2>
+        <div class="cols">
+          <article>
+            <b>01 &nbsp; Assign features</b>
+            <p>
+              A shared encoder processes 16 kHz mono audio. Two masks divide
+              time–frequency features between slots, even when the speakers talk
+              at the same time.
+            </p>
+          </article>
+          <article>
+            <b>02 &nbsp; Pool by activity</b>
+            <p>
+              Each slot weights frames across the full second and produces a
+              unit vector. Five activity probabilities describe the final 250 ms
+              in 50 ms steps.
+            </p>
+          </article>
+          <article>
+            <b>03 &nbsp; Align training targets</b>
+            <p>
+              A shared permutation matches each slot to the same source for
+              acoustic, identity and activity supervision. Inference needs no
+              teacher, enrollment or waveform reconstruction.
+            </p>
+          </article>
+        </div>
+        <details>
+          <summary>Inspect the full architecture</summary>
+          <a href="assets/network.png"
+            ><img
+              src="assets/network.png"
+              alt="Dual-slot network with shared permutation matching and multi-level training losses"
+          /></a>
+        </details>
+      </section>
+      <section id="results" class="section">
+        <small>02 &nbsp; / &nbsp; Experiments</small>
+        <h2>Verification on 1-second queries</h2>
+        <p>
+          3D-Speaker test data · 240 speakers · 3,384 isolated queries and 3,384
+          mixtures. Enrollment recordings retain variable durations. Equal error
+          rate (%, lower is better).
+        </p>
+        <div class="tablebox" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th>System</th>
+                <th>Single</th>
+                <th>Strong</th>
+                <th>Weak</th>
+                <th>Pooled</th>
+                <th>Presence</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>ERes2NetV2 teacher</td>
+                <td><b>4.15</b></td>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+                <td>21.40</td>
+              </tr>
+              <tr>
+                <td>SkiM + teacher</td>
+                <td>8.66</td>
+                <td>16.11</td>
+                <td>21.16</td>
+                <td>18.66</td>
+                <td>20.27</td>
+              </tr>
+              <tr>
+                <td>SepFormer + teacher</td>
+                <td>7.98</td>
+                <td>12.47</td>
+                <td>15.49</td>
+                <td>14.06</td>
+                <td>16.22</td>
+              </tr>
+              <tr>
+                <td>Direct Dual ASP</td>
+                <td>6.65</td>
+                <td>10.82</td>
+                <td>13.15</td>
+                <td>12.05</td>
+                <td>14.79</td>
+              </tr>
+              <tr class="best">
+                <td>DuoEmbed · Stage 1</td>
+                <td>5.98</td>
+                <td><b>8.63</b></td>
+                <td><b>10.49</b></td>
+                <td><b>9.60</b></td>
+                <td><b>11.66</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Strong, Weak and Pooled use oracle alignment to isolated query
+          sources. Presence takes the best slot score per enrolled identity
+          without alignment. The teacher remains strongest on solo speech.
+          Direct Dual ASP is an internal control, not a reproduction of a
+          published baseline.
+        </p>
+      </section>
+      <section class="section meeting">
+        <div>
+          <small>03 &nbsp; / &nbsp; Real meetings</small>
+          <h2>Can both speakers be matched?</h2>
+          <p>
+            In each 1-second window, both speakers talk throughout. Each slot
+            selects an identity from the same meeting. The prediction counts
+            only if the unordered pair is exactly right.
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Pair accuracy ↑</th>
+                <th>Stage 1</th>
+                <th>Stage 2</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>AliMeeting Near</td>
+                <td>68.42%</td>
+                <td>72.49%</td>
+              </tr>
+              <tr>
+                <td>AISHELL-4</td>
+                <td>59.70%</td>
+                <td>59.41%</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            Stage 2 adds AliMeeting adaptation. Speaker count is given. Solo
+            references may follow the query. This closed-set test does not
+            measure online diarization or identification latency.
+          </p>
+        </div>
+        <figure>
+          <a href="assets/meeting.png"
+            ><img
+              src="assets/meeting.png"
+              alt="Four AliMeeting Near t-SNE projections with filled solo points and open overlap diamonds"
+          /></a>
+          <figcaption>
+            Stage 2 · AliMeeting Near. A separate visualization subset requires
+            both slots to activate. Diamond colors use oracle matching within
+            each annotated pair, not predicted identities.
+          </figcaption>
+        </figure>
+      </section>
+      <section id="code" class="section">
+        <small>04 &nbsp; / &nbsp; PyTorch</small>
+        <h2>Run the model locally</h2>
+        <p>
+          From the repository root, install the package and check shapes with
+          random weights. Meaningful inference requires a compatible trained
+          checkpoint, distributed separately from the code.
+        </p>
+        <pre><code>python -m pip install -e .
+python -m duoembed check</code></pre>
+        <a
+          class="repo"
+          href="https://github.com/Ap01lo/DuoEmbed"
+          target="_blank"
+          rel="noopener noreferrer"
+          >View on GitHub ↗</a
+        >
+      </section>
+      <footer>
+        <span data-resource="hf">Hugging Face · pending</span>
+        <a class="brand" href="#top"
+          ><img
+            src="assets/mark.svg"
+            width="27"
+            height="27"
+            alt=""
+          />DuoEmbed</a
+        ><span data-resource="arxiv">arXiv · pending</span
+        ><a href="#top">Back to top ↑</a>
+      </footer>
+    </main>
+  </body>
+</html>
