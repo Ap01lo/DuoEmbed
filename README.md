@@ -1,10 +1,20 @@
-# DuoEmbed
+<p align="center">
+  <img src=".github/assets/duoembed.svg" width="104" alt="DuoEmbed dual-waveform logo">
+</p>
+<h1 align="center">DuoEmbed</h1>
+<p align="center"><strong>Unified Speaker Embedding Extraction from Short-Duration<br>Single-Speaker and Overlapping Speech</strong></p>
+<p align="center">
+  <a href="https://ap01lo.github.io/DuoEmbed/"><img alt="Interactive demo" src=".github/assets/demo.svg"></a>
+  <a href="https://huggingface.co/XulongZhao/DuoEmbed"><img alt="Hugging Face models" src=".github/assets/huggingface.svg"></a>
+  <!-- Replace the pending badge with a linked arXiv badge after publication. -->
+  <img alt="arXiv: coming soon" src=".github/assets/arxiv.svg">
+  <a href="docs/assets/demo.mp4"><img alt="Watch the 24-second video" src=".github/assets/video.svg"></a>
+</p>
+<p align="center">
+  <a href="#quick-start">Quick start</a> · <a href="TRAINING.md">Training</a> · <a href="DATA.md">Data</a> · <a href="MODEL.md">Model API</a> · <a href="EVALUATION.md">Evaluation</a> · <a href="LICENSE">MIT License</a>
+</p>
 
-**Unified Speaker Embedding Extraction from Short-Duration Single-Speaker and Overlapping Speech**
-
-[GitHub](https://github.com/Ap01lo/DuoEmbed) · [Hugging Face](https://huggingface.co/XulongZhao/DuoEmbed) · [Interactive demo](https://ap01lo.github.io/DuoEmbed/) · [24 s animation](docs/assets/demo.mp4) · [Model API](MODEL.md) · [Evaluation](EVALUATION.md)
-
-A one-second mono query goes in. Two 192-dimensional speaker embedding candidates and two tracks of five activity probabilities come out. The same extractor handles solo speech and overlap. No enrollment or waveform reconstruction is needed for extraction. Slot indices do **not** track identities over time.
+DuoEmbed extracts two candidate **192-dimensional speaker embeddings** from **one second** of mono audio. Each slot also reports five activity probabilities for the final 250 ms. The same model handles solo and overlapping speech without enrollment or waveform reconstruction. Slot indices are local to each window.
 
 [![Illustrated example with two active speakers](docs/assets/preview.png)](docs/assets/demo.mp4)
 
@@ -51,7 +61,7 @@ The fixture uses generated signals and random targets; do not use those checkpoi
 
 ## Published checkpoints
 
-Weights are distributed separately via [XulongZhao/DuoEmbed](https://huggingface.co/XulongZhao/DuoEmbed). Once uploaded by the maintainer, choose `--stage 1` or `--stage 2`:
+Weights are distributed separately via [XulongZhao/DuoEmbed](https://huggingface.co/XulongZhao/DuoEmbed). Choose `--stage 1` for the base 3D-Speaker model or `--stage 2` for the AliMeeting-adapted model:
 
 ```bash
 python -m pip install -e '.[hub]'

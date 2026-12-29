@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="153" height="32" viewBox="0 0 153 32">
+<rect width="153" height="32" rx="7" fill="#14765f"/>
+<g transform="translate(3 1)"><path d="M8 15v2m4-7v12m4-16v18m4-13v9m4-6v2" stroke="white" stroke-width="2.3" stroke-linecap="round"/></g>
+<text x="36" y="21" font-family="Liberation Sans, Arial, sans-serif" font-size="13" font-weight="bold" fill="#fff">Interactive demo</text>
+</svg>
